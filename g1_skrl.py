@@ -5,7 +5,7 @@ from skrl.memories.torch import RandomMemory
 from skrl.agents.torch.ppo import PPO, PPO_DEFAULT_CONFIG
 from skrl.trainers.torch import SequentialTrainer
 from skrl.models.torch import GaussianMixin, DeterministicMixin, Model
-from unitree_g1_env import UnitreeG1Env
+from unitree_g1_env import UnitreeG1StandingEnv
 from gymnasium.envs.mujoco import MujocoEnv 
 from gymnasium.envs.registration import EnvSpec
 import torch
@@ -14,7 +14,7 @@ import torch.nn as nn
 
 env_spec = EnvSpec(
     id="UnitreeG1StandEnv-v0",  # Arbitrary unique ID (required)
-    entry_point=UnitreeG1Env,  # Your env class (it's callable)
+    entry_point=UnitreeG1StandingEnv,  # Your env class (it's callable)
     # Add other optional attributes if needed, like max_episode_steps=1000
 )
 
@@ -88,7 +88,7 @@ agent = PPO(
 )
 
 trainer = SequentialTrainer(
-    cfg={"timesteps": 10_000_000},
+    cfg={"timesteps": 1_000_000},
     env=env,
     agents=agent
 )
