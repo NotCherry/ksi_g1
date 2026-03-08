@@ -1,0 +1,33 @@
+[project]
+name = "python"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "gymnasium[box2d]>=1.2.3",
+    "imageio>=2.37.2",
+    "mujoco>=3.5.0",
+    "numpy>=2.2.6",
+    "skrl>=1.4.3",
+    "swig>=4.4.1",
+    "torch>=2.10.0",
+]
+[project.optional-dependencies]
+cpu = [
+  "torch>=2.9.1",
+  "torchvision>=0.24.1",
+]
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cpu" },
+]
+torchvision = [
+  { index = "pytorch-cpu" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
