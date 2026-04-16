@@ -1,17 +1,14 @@
 import os
 import argparse
-import gymnasium as gym
-from gymnasium.wrappers import TimeLimit
-from gymnasium.envs.registration import EnvSpec
 from skrl.memories.torch import RandomMemory
 from skrl.trainers.torch import SequentialTrainer
-from skrl.envs.wrappers.torch import wrap_env
 from skrl.agents.torch.ppo import PPO
 from skrl.agents.torch.sac import SAC
 from skrl.agents.torch.td3 import TD3
 from torch.utils.tensorboard import SummaryWriter
 import importlib
 from datetime import datetime
+from runtime import configure_mujoco_gl, select_torch_device
 
 
 ALGORITHMS = {
@@ -63,6 +60,11 @@ def load_config(cfg_name, env):
 
 def main(args):
     os.makedirs("./runs", exist_ok=True)
+    selected_gl = configure_mujoco_gl(args.mujoco_gl)
+
+    import gymnasium as gym
+    from gymnasium.envs.registration import EnvSpec
+    from skrl.envs.wrappers.torch import wrap_env
 
     env_spec_id = (
         "UnitreeG1StandEnvV7-v0"
@@ -74,9 +76,12 @@ def main(args):
 
     env_spec = EnvSpec(id=env_spec_id, entry_point=load_env(args.env))
 
-    env = gym.make(env_spec, render_mode="human")
+    render_mode = "human" if args.render else None
+    env = gym.make(env_spec, render_mode=render_mode)
     env = wrap_env(env)
-    device = env.device
+    device = select_torch_device(args.device)
+    print(f"MUJOCO_GL={selected_gl}")
+    print(f"Torch device: {device}")
 
     Policy, Value = load_model(args.model)
     models = {
@@ -192,6 +197,21 @@ if __name__ == "__main__":
     parser.add_argument("--eval-last", action="store_true", help="Evaluate last model")
     parser.add_argument("--timesteps", type=int, default=None, help="Total steps")
     parser.add_argument("--num-envs", type=int, default=4096, help="Number of envs")
+    parser.add_argument(
+        "--device",
+        type=str,
+        default="cuda",
+        choices=["cuda", "cpu", "auto"],
+        help="Torch device selection",
+    )
+    parser.add_argument(
+        "--mujoco-gl",
+        type=str,
+        default="auto",
+        choices=["auto", "egl", "glfw", "osmesa"],
+        help="MuJoCo OpenGL backend",
+    )
+    parser.add_argument("--render", action="store_true", help="Render during training")
 
     args = parser.parse_args()
     args.num_envs = 4096

@@ -4,6 +4,11 @@ from gymnasium import utils
 from gymnasium.envs.mujoco import MujocoEnv
 from gymnasium.spaces import Box
 import mujoco
+from pathlib import Path
+
+
+def _default_xml_path() -> str:
+    return str(Path(__file__).resolve().parents[1] / "models" / "scene.xml")
 
 
 class UnitreeG1StandingEnvV6(MujocoEnv, utils.EzPickle):
@@ -14,7 +19,7 @@ class UnitreeG1StandingEnvV6(MujocoEnv, utils.EzPickle):
 
     def __init__(
         self,
-        xml_file="/home/cherrry/Documents/ksi_g1/models/scene.xml",
+        xml_file=None,
         frame_skip=10,
         ctrl_cost_weight=0.01,
         reset_noise_scale=0.05,
@@ -23,6 +28,8 @@ class UnitreeG1StandingEnvV6(MujocoEnv, utils.EzPickle):
         reward_config=None,
         **kwargs,
     ):
+        if xml_file is None:
+            xml_file = _default_xml_path()
         utils.EzPickle.__init__(self, xml_file, frame_skip, **kwargs)
 
         self._ctrl_cost_weight = ctrl_cost_weight

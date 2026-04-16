@@ -42,15 +42,37 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 uv sync
 ```
 
+### Tryby środowiska (GPU domyślnie / CPU osobno)
+
+Domyślnie (`main`) projekt jest skonfigurowany pod trening GPU (CUDA + MuJoCo EGL na Linux).
+
+CPU-only:
+
+```bash
+uv sync --extra cpu
+```
+
 ---
 
 ## Użycie
 
 ```bash
-uv run ./g1_skrl.py
+uv run python ./trainer.py
 ```
 
-Training rozpocznie się automatycznie i będzie trwać 1,000,000 timesteps. Wizualizacja środowiska pojawi się w oknie MuJoCo (`render_mode="human"`).
+Przykład treningu GPU (domyślnie):
+
+```bash
+uv run python ./trainer.py --device cuda --mujoco-gl auto
+```
+
+Przykład treningu CPU:
+
+```bash
+uv run python ./trainer.py --device cpu --mujoco-gl osmesa
+```
+
+Domyślnie trening działa headless (bez renderu) dla lepszej wydajności; podgląd można wymusić przez `--render`.
 
 ---
 

@@ -2,14 +2,12 @@
 import argparse
 import os
 import numpy as np
-import gymnasium as gym
-from gymnasium.envs.registration import EnvSpec
 import importlib
 from skrl.agents.torch.ppo import PPO
 from skrl.agents.torch.sac import SAC
 from skrl.agents.torch.td3 import TD3
 from skrl.memories.torch import RandomMemory
-from skrl.envs.wrappers.torch import wrap_env
+from runtime import configure_mujoco_gl, select_torch_device
 
 
 ALGORITHMS = {
@@ -130,6 +128,12 @@ def manual_eval(env, agent, num_episodes=5, max_steps=1000, render=True):
 
 
 def main(args):
+    selected_gl = configure_mujoco_gl(args.mujoco_gl)
+
+    import gymnasium as gym
+    from gymnasium.envs.registration import EnvSpec
+    from skrl.envs.wrappers.torch import wrap_env
+
     env_spec_id = (
         "UnitreeG1StandEnvV7-v0"
         if args.env.endswith("_v7")
@@ -138,13 +142,12 @@ def main(args):
 
     env_spec = EnvSpec(id=env_spec_id, entry_point=load_env(args.env))
 
-    if args.render:
-        env = gym.make(env_spec, render_mode="human")
-    else:
-        env = gym.make(env_spec)
+    render_mode = "human" if args.render else None
+    env = gym.make(env_spec, render_mode=render_mode)
     env = wrap_env(env)
-
-    device = env.device
+    device = select_torch_device(args.device)
+    print(f"MUJOCO_GL={selected_gl}")
+    print(f"Torch device: {device}")
 
     Policy, Value = load_model(args.model)
     models = {
@@ -236,6 +239,20 @@ if __name__ == "__main__":
     )
     parser.add_argument("--steps", type=int, default=1000, help="Max steps per episode")
     parser.add_argument("--render", action="store_true", help="Render the simulation")
+    parser.add_argument(
+        "--device",
+        type=str,
+        default="cuda",
+        choices=["cuda", "cpu", "auto"],
+        help="Torch device selection",
+    )
+    parser.add_argument(
+        "--mujoco-gl",
+        type=str,
+        default="auto",
+        choices=["auto", "egl", "glfw", "osmesa"],
+        help="MuJoCo OpenGL backend",
+    )
 
     args = parser.parse_args()
     main(args)

@@ -2,7 +2,7 @@
 name = "python"
 version = "0.1.0"
 description = "Add your description here"
-readme = "README.md"
+readme = "README.MD"
 requires-python = "==3.12"
 dependencies = [
     "gymnasium[box2d]>=1.2.3",
@@ -16,19 +16,21 @@ dependencies = [
 ]
 [project.optional-dependencies]
 cpu = [
-  "torch>=2.9.1",
-  "torchvision>=0.24.1",
+  "torch>=2.10.0",
+  "torchvision>=0.25.0",
+]
+gpu = [
+  "torchvision>=0.25.0",
 ]
 [tool.uv.sources]
 torch = [
-  { index = "pytorch-cpu" },
+  { index = "pytorch-cpu", marker = "extra == 'cpu'" },
 ]
 torchvision = [
-  { index = "pytorch-cpu" },
+  { index = "pytorch-cpu", marker = "extra == 'cpu'" },
 ]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
-
