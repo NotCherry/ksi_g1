@@ -3,18 +3,7 @@ import argparse
 import os
 import numpy as np
 import importlib
-from skrl.agents.torch.ppo import PPO
-from skrl.agents.torch.sac import SAC
-from skrl.agents.torch.td3 import TD3
-from skrl.memories.torch import RandomMemory
 from runtime import configure_mujoco_gl, select_torch_device
-
-
-ALGORITHMS = {
-    "ppo": PPO,
-    "sac": SAC,
-    "td3": TD3,
-}
 
 
 def load_env(env_name):
@@ -129,10 +118,25 @@ def manual_eval(env, agent, num_episodes=5, max_steps=1000, render=True):
 
 def main(args):
     selected_gl = configure_mujoco_gl(args.mujoco_gl)
+    try:
+        from skrl.agents.torch.ppo import PPO
+        from skrl.agents.torch.sac import SAC
+        from skrl.agents.torch.td3 import TD3
+        from skrl.memories.torch import RandomMemory
+    except ModuleNotFoundError as e:
+        missing = getattr(e, "name", "dependency")
+        raise SystemExit(
+            f"Missing dependency: {missing}. Run 'uv sync' (or 'uv sync --extra cpu' for CPU mode) and try again."
+        ) from e
 
     import gymnasium as gym
     from gymnasium.envs.registration import EnvSpec
     from skrl.envs.wrappers.torch import wrap_env
+    algorithms = {
+        "ppo": PPO,
+        "sac": SAC,
+        "td3": TD3,
+    }
 
     env_spec_id = (
         "UnitreeG1StandEnvV7-v0"
@@ -178,7 +182,7 @@ def main(args):
     cfg = default_configs.get(args.alg.lower(), PPO_DEFAULT_CONFIG).copy()
     cfg["learning_rate"] = 1e-4
 
-    agent_class = ALGORITHMS.get(args.alg.lower())
+    agent_class = algorithms.get(args.alg.lower())
     agent = agent_class(
         models=models,
         memory=memory,

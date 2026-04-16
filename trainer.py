@@ -1,21 +1,8 @@
 import os
 import argparse
-from skrl.memories.torch import RandomMemory
-from skrl.trainers.torch import SequentialTrainer
-from skrl.agents.torch.ppo import PPO
-from skrl.agents.torch.sac import SAC
-from skrl.agents.torch.td3 import TD3
-from torch.utils.tensorboard import SummaryWriter
 import importlib
 from datetime import datetime
 from runtime import configure_mujoco_gl, select_torch_device
-
-
-ALGORITHMS = {
-    "ppo": PPO,
-    "sac": SAC,
-    "td3": TD3,
-}
 
 
 def load_env(env_name):
@@ -62,9 +49,28 @@ def main(args):
     os.makedirs("./runs", exist_ok=True)
     selected_gl = configure_mujoco_gl(args.mujoco_gl)
 
+    try:
+        from skrl.memories.torch import RandomMemory
+        from skrl.trainers.torch import SequentialTrainer
+        from skrl.agents.torch.ppo import PPO
+        from skrl.agents.torch.sac import SAC
+        from skrl.agents.torch.td3 import TD3
+        from torch.utils.tensorboard import SummaryWriter
+    except ModuleNotFoundError as e:
+        missing = getattr(e, "name", "dependency")
+        raise SystemExit(
+            f"Missing dependency: {missing}. Run 'uv sync' (or 'uv sync --extra cpu' for CPU mode) and try again."
+        ) from e
+
     import gymnasium as gym
     from gymnasium.envs.registration import EnvSpec
     from skrl.envs.wrappers.torch import wrap_env
+
+    algorithms = {
+        "ppo": PPO,
+        "sac": SAC,
+        "td3": TD3,
+    }
 
     env_spec_id = (
         "UnitreeG1StandEnvV7-v0"
@@ -101,7 +107,7 @@ def main(args):
 
     cfg = load_config(args.conf, env)
 
-    agent_class = ALGORITHMS.get(args.alg.lower())
+    agent_class = algorithms.get(args.alg.lower())
     if not agent_class:
         print(f"Unknown algorithm: {args.alg}. Using PPO.")
         agent_class = PPO
