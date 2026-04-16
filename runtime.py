@@ -46,3 +46,10 @@ def select_torch_device(device: str = "cuda"):
             )
         return torch.device("cuda:0")
     raise ValueError(f"Unsupported device: {device}")
+
+
+def missing_dependency_error(missing: str) -> str:
+    return (
+        f"Missing dependency: {missing}. Run 'uv sync' and try again. "
+        "If you want CPU-only wheels, use 'uv sync --extra cpu'."
+    )

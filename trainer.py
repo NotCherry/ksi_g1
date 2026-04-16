@@ -2,7 +2,7 @@ import os
 import argparse
 import importlib
 from datetime import datetime
-from runtime import configure_mujoco_gl, select_torch_device
+from runtime import configure_mujoco_gl, select_torch_device, missing_dependency_error
 
 
 def load_env(env_name):
@@ -58,13 +58,15 @@ def main(args):
         from torch.utils.tensorboard import SummaryWriter
     except ModuleNotFoundError as e:
         missing = getattr(e, "name", "dependency")
-        raise SystemExit(
-            f"Missing dependency: {missing}. Run 'uv sync' (or 'uv sync --extra cpu' for CPU mode) and try again."
-        ) from e
+        raise SystemExit(missing_dependency_error(missing)) from e
 
-    import gymnasium as gym
-    from gymnasium.envs.registration import EnvSpec
-    from skrl.envs.wrappers.torch import wrap_env
+    try:
+        import gymnasium as gym
+        from gymnasium.envs.registration import EnvSpec
+        from skrl.envs.wrappers.torch import wrap_env
+    except ModuleNotFoundError as e:
+        missing = getattr(e, "name", "dependency")
+        raise SystemExit(missing_dependency_error(missing)) from e
 
     algorithms = {
         "ppo": PPO,
