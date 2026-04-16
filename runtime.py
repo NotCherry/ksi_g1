@@ -8,6 +8,12 @@ def default_scene_xml() -> str:
 
 
 def configure_mujoco_gl(gl_backend: str = "auto") -> str:
+    valid_backends = {"auto", "egl", "glfw", "osmesa"}
+    if gl_backend not in valid_backends:
+        raise ValueError(
+            f"Unsupported MuJoCo GL backend: {gl_backend}. Valid options: {sorted(valid_backends)}"
+        )
+
     if gl_backend != "auto":
         os.environ["MUJOCO_GL"] = gl_backend
     elif "MUJOCO_GL" not in os.environ:
@@ -25,18 +31,18 @@ def configure_mujoco_gl(gl_backend: str = "auto") -> str:
     return selected
 
 
-def select_torch_device(device: str = "cuda") -> str:
+def select_torch_device(device: str = "cuda"):
     import torch
 
     requested = device.lower()
     if requested == "cpu":
-        return "cpu"
+        return torch.device("cpu")
     if requested == "auto":
-        return "cuda:0" if torch.cuda.is_available() else "cpu"
+        return torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     if requested == "cuda":
         if not torch.cuda.is_available():
             raise RuntimeError(
                 "CUDA was requested but is not available. Use --device cpu or --device auto."
             )
-        return "cuda:0"
+        return torch.device("cuda:0")
     raise ValueError(f"Unsupported device: {device}")

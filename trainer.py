@@ -214,5 +214,5 @@ if __name__ == "__main__":
     parser.add_argument("--render", action="store_true", help="Render during training")
 
     args = parser.parse_args()
-    args.num_envs = 4096
+
     main(args)
